@@ -21,11 +21,7 @@ CACHE_DIR = ROOT / "vibe_cache"
 INDEX_BASE = "https://index.commoncrawl.org"
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-BUILDERS = (
-    "lovable.app", "base44.app", "replit.app", "glitch.me", "web.app",
-    "firebaseapp.com", "surge.sh", "onrender.com", "deno.dev",
-    "workers.dev", "vercel.app", "netlify.app",
-)
+BUILDERS = ("lovable.app", "base44.app", "replit.app")
 FALLBACK_CRAWLS = (
     "CC-MAIN-2026-47", "CC-MAIN-2026-43", "CC-MAIN-2026-39",
     "CC-MAIN-2026-34", "CC-MAIN-2026-30", "CC-MAIN-2026-25",
