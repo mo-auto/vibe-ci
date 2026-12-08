@@ -22,8 +22,8 @@ INDEX_BASE = "https://index.commoncrawl.org"
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 BUILDERS = (
-    "lovable.app", "base44.app", "replit.app", "bolt.host", "glitch.me",
-    "web.app", "firebaseapp.com", "surge.sh", "onrender.com", "deno.dev",
+    "lovable.app", "base44.app", "replit.app", "glitch.me", "web.app",
+    "firebaseapp.com", "surge.sh", "onrender.com", "deno.dev",
     "workers.dev", "vercel.app", "netlify.app",
 )
 FALLBACK_CRAWLS = (
@@ -36,7 +36,8 @@ OLD_TTL = 30 * 86400
 COLLINFO_TTL = 24 * 3600
 MAX_INDEX_BYTES = 8 * 1024 * 1024
 MAX_HOSTS_PER_PAGE = 5000
-TIMEOUT = 45
+TIMEOUT = 15
+FAILURE_TTL = 6 * 3600
 _CRAWL_IDS: list[str] | None = None
 
 
@@ -122,6 +123,13 @@ def _read_page(url: str) -> list[str]:
 
 def page_hosts(crawl: str, builder: str, page: int, force: bool = False) -> list[str]:
     path = _cache_path(crawl, builder, page)
+    if path.is_file() and not force:
+        try:
+            cached = json.loads(path.read_text())
+            if cached.get("status") == 0 and _now() - path.stat().st_mtime < FAILURE_TTL:
+                return []
+        except Exception:
+            pass
     ttl = LATEST_TTL if crawl == crawl_ids()[0] else OLD_TTL
     if not force and _fresh(path, ttl):
         try:
@@ -135,7 +143,7 @@ def page_hosts(crawl: str, builder: str, page: int, force: bool = False) -> list
     ]
     url = f"{INDEX_BASE}/{crawl}-index?" + urllib.parse.urlencode(params)
     last_error = None
-    for attempt in range(5):
+    for attempt in range(3):
         try:
             try:
                 lines = _read_page(url)
@@ -154,18 +162,14 @@ def page_hosts(crawl: str, builder: str, page: int, force: bool = False) -> list
             return hosts
         except Exception as exc:
             last_error = f"{type(exc).__name__}: {exc}"
-            if attempt < 4:
-                time.sleep((2 ** attempt) + random.random())
-    if path.is_file():
-        try:
-            data = json.loads(path.read_text())
-            data["stale"] = True
-            data["last_error"] = last_error
-            path.write_text(json.dumps(data))
-            return data.get("hosts") or []
-        except Exception:
-            pass
-    raise RuntimeError(f"index page failed {crawl}/{builder}/{page}: {last_error}")
+            if attempt < 2:
+                time.sleep(1 + attempt)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "crawl": crawl, "builder": builder, "page": page,
+        "status": 0, "fetched_at": _now(), "hosts": [], "last_error": last_error,
+    }))
+    return []
 
 
 def _round_robin(pools: dict[str, list[str]], limit: int) -> list[str]:
