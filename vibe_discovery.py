@@ -191,7 +191,7 @@ def collect_targets(target: int, seen: set[str], batch_no: int = 0,
     callers decide whether a short result is enough to dispatch.
     """
     target = max(1, int(target))
-    per_builder_cap = per_builder_cap or max(30, (target // max(1, len(builders))) * 2)
+    per_builder_cap = per_builder_cap or max(100, target // 2 + 1)
     crawls = crawls or crawl_ids()
     order = list(builders)
     if order:
@@ -222,7 +222,7 @@ def collect_targets(target: int, seen: set[str], batch_no: int = 0,
         if found:
             pools[builder] = found
             totals[builder] = len(found)
-        if sum(len(v) for v in pools.values()) >= target * 2:
+        if sum(len(v) for v in pools.values()) >= target:
             break
     urls = _round_robin(pools, target)
     return {
