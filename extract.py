@@ -36,7 +36,30 @@ PROVIDERS = {
     "facebook_token": "facebook",
     "tavily": "tavily",
     "nvidia": "nvidia",
+    "runpod": "runpod",
+    "vast": "vast",
+    "lambda": "lambda",
+    "tensordock": "tensordock",
+    "modal_token_id": "modal",
+    "modal_token_secret": "modal",
+    "hyperstack": "hyperstack",
+    "datacrunch_client_id": "datacrunch",
+    "datacrunch_client_secret": "datacrunch",
+    "verda": "datacrunch",
+    "nebius": "nebius",
+    "paperspace": "paperspace",
+    "coreweave": "coreweave",
+    "prime_intellect": "prime_intellect",
+    "shadeform": "shadeform",
+    "lium": "lium",
     "apify": "apify",
+    "scrapingbee": "scrapingbee", "scraperapi": "scraperapi",
+    "brightdata": "brightdata", "zyte": "zyte", "oxylabs": "oxylabs",
+    "firecrawl": "firecrawl", "browserbase": "browserbase",
+    "diffbot": "diffbot", "scrapingant": "scrapingant",
+    "zenrows": "zenrows", "crawlbase": "crawlbase",
+    "scrapfly": "scrapfly", "scrapingdog": "scrapingdog",
+    "dataforseo": "dataforseo",
     "resend": "resend",
     "replicate": "replicate",
     "shopify": "shopify",
@@ -116,6 +139,9 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("deepseek", re.compile(r"sk-[a-f0-9]{32}"), 35, 35),
     ("tavily", re.compile(r"tvly-(?:dev-)?[A-Za-z0-9]{20,64}"), 25, 80),
     ("nvidia", re.compile(r"nvapi-[A-Za-z0-9_\-]{40,80}"), 46, 90),
+    ("runpod", re.compile(r"rpa_[A-Za-z0-9_\-]{16,120}"), 20, 140),
+    ("modal_token_id", re.compile(r"ak-[A-Za-z0-9]{16,100}"), 20, 120),
+    ("modal_token_secret", re.compile(r"as-[A-Za-z0-9]{16,100}"), 20, 120),
     ("apify", re.compile(r"apify_api_[A-Za-z0-9]{30,45}"), 40, 60),
     ("resend", re.compile(r"re_[A-Za-z0-9]{20,40}"), 23, 45),
     ("replicate", re.compile(r"r8_[A-Za-z0-9]{30,50}"), 33, 55),
@@ -135,7 +161,7 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
 # Generic assignment: NAME=value where NAME looks like a credential variable.
 GENERIC_RX = re.compile(
     r"(?:^|[\s{,;])(?P<name>[A-Za-z][A-Za-z0-9_]{2,60}"
-    r"(?:_API_KEY|_TOKEN|_SECRET|_SECRET_KEY|_ACCESS_KEY|_PASSWORD|_PASS|_WEBHOOK_URL))"
+    r"(?:_API_KEY|_TOKEN_ID|_TOKEN|_CLIENT_SECRET|_CLIENT_ID|_SECRET_KEY|_SECRET|_ACCESS_KEY|_PASSWORD|_PASS|_WEBHOOK_URL))"
     r"\s*[:=]\s*[\"']?(?P<val>[A-Za-z0-9_.\-:/+%]{12,1200})",
     re.M,
 )
@@ -178,6 +204,53 @@ PUBLIC_SUFFIX = (".supabase.co", ".neon.tech", ".mongodb.net", ".rds.amazonaws.c
                  ".digitalocean.com", ".linode.com")
 
 STRIP = "-_.,;:'\"`)`}]"
+
+# Opaque GPU-provider keys cannot be identified from the value, only from the
+# variable name. These names are common in .env files and Helm/compose configs.
+GPU_ENV_TYPES = {
+    "RUNPOD_API_KEY": "runpod",
+    "VAST_API_KEY": "vast", "VAST_AI_API_KEY": "vast",
+    "LAMBDA_API_KEY": "lambda", "LAMBDA_LABS_API_KEY": "lambda",
+    "TENSORDOCK_API_KEY": "tensordock", "TENSORDOCK_TOKEN": "tensordock",
+    "MODAL_TOKEN_ID": "modal_token_id",
+    "MODAL_TOKEN_SECRET": "modal_token_secret",
+    "HYPERSTACK_API_KEY": "hyperstack",
+    "DATACRUNCH_CLIENT_ID": "datacrunch_client_id",
+    "DATACRUNCH_CLIENT_SECRET": "datacrunch_client_secret",
+    "NEBIUS_API_KEY": "nebius", "NEBIUS_IAM_TOKEN": "nebius",
+    "PAPERSERVICES_API_KEY": "paperspace", "PAPERSPACE_API_KEY": "paperspace",
+    "COREWEAVE_API_KEY": "coreweave", "CW_API_KEY": "coreweave",
+    "PRIME_INTELLECT_API_KEY": "prime_intellect", "PRIME_API_KEY": "prime_intellect",
+    "SHADEFORM_API_KEY": "shadeform", "LIUM_API_KEY": "lium",
+}
+
+SCRAPE_ENV_TYPES = {
+    "APIFY_API_KEY": "apify", "APIFY_TOKEN": "apify",
+    "SCRAPINGBEE_API_KEY": "scrapingbee",
+    "SCRAPERAPI_KEY": "scraperapi", "SCRAPER_API_KEY": "scraperapi",
+    "SCRAPERAPI_API_KEY": "scraperapi",
+    "BRIGHTDATA_API_KEY": "brightdata", "BRIGHT_DATA_API_KEY": "brightdata",
+    "BRIGHTDATA_TOKEN": "brightdata", "BRIGHT_DATA_TOKEN": "brightdata",
+    "ZYTE_API_KEY": "zyte", "OXYLABS_API_KEY": "oxylabs",
+    "FIRECRAWL_API_KEY": "firecrawl",
+    "BROWSERBASE_API_KEY": "browserbase",
+    "DIFFBOT_API_KEY": "diffbot",
+    "SCRAPINGANT_API_KEY": "scrapingant",
+    "ZENROWS_API_KEY": "zenrows",
+    "CRAWLBASE_TOKEN": "crawlbase", "CRAWLBASE_JS_TOKEN": "crawlbase",
+    "SCRAPFLY_API_KEY": "scrapfly",
+    "SCRAPINGDOG_API_KEY": "scrapingdog",
+    "DATAFORSEO_PASSWORD": "dataforseo",
+    "SERPER_API_KEY": "serper", "SERPAPI_API_KEY": "serpapi",
+}
+
+GPU_PAIRS = {
+    "modal_token_id": ("MODAL_TOKEN_SECRET", "token_secret"),
+    "modal_token_secret": ("MODAL_TOKEN_ID", "token_id"),
+    "datacrunch_client_id": ("DATACRUNCH_CLIENT_SECRET", "client_secret"),
+    "datacrunch_client_secret": ("DATACRUNCH_CLIENT_ID", "client_id"),
+}
+ENV_TYPES = {**GPU_ENV_TYPES, **SCRAPE_ENV_TYPES}
 
 
 def classify(secret: str) -> str | None:
@@ -328,6 +401,9 @@ class Extractor:
         if not text:
             return 0
         added = 0
+        env_vals = {}
+        for m in GENERIC_RX.finditer(text):
+            env_vals[m.group("name").upper()] = m.group("val").rstrip(STRIP)
         aws_meta = pair_aws_group(text) if "AKIA" in text or "ASIA" in text else []
         for stype, rx, lo, hi in FINDERS:
             if self.types and stype not in self.types:
@@ -342,6 +418,10 @@ class Extractor:
                 row = {"key": secret, "secret_type": stype,
                        "provider": provider_for(stype),
                        "source_url": source_url}
+                other_name, field = GPU_PAIRS.get(stype, ("", ""))
+                if other_name and env_vals.get(other_name):
+                    row["meta"] = json.dumps({field: env_vals[other_name]})
+                    row["notes"] = f"pair={other_name}"
                 if stype == "aws_access_key_id" and aws_meta:
                     meta = next((m for m in aws_meta
                                  if m.get("access_key_id") == secret), None)
@@ -361,13 +441,20 @@ class Extractor:
                 if known and (self.types and known not in self.types):
                     continue
                 stype = known or "unknown"
+                if not known:
+                    stype = ENV_TYPES.get(m.group("name").upper(), stype)
                 if is_placeholder(secret, stype):
                     continue
                 self.seen.add(secret)
-                self.rows.append({"key": secret, "secret_type": stype,
-                                  "provider": provider_for(stype),
-                                  "source_url": source_url,
-                                  "notes": f"var={m.group('name')[:40]}"})
+                row = {"key": secret, "secret_type": stype,
+                       "provider": provider_for(stype),
+                       "source_url": source_url,
+                       "notes": f"var={m.group('name')[:40]}"}
+                other_name, field = GPU_PAIRS.get(stype, ("", ""))
+                if other_name and env_vals.get(other_name):
+                    row["meta"] = json.dumps({field: env_vals[other_name]})
+                    row["notes"] += f" + pair={other_name}"
+                self.rows.append(row)
                 added += 1
         return added
 
