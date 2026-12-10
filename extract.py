@@ -204,6 +204,10 @@ PUBLIC_SUFFIX = (".supabase.co", ".neon.tech", ".mongodb.net", ".rds.amazonaws.c
                  ".digitalocean.com", ".linode.com")
 
 STRIP = "-_.,;:'\"`)`}]"
+# Finder matches are regex-pinned tokens: `-`/`_` are legal key chars and can
+# be the final char (a 39-char AIza ending in `_` became 38 chars and dead).
+# Only prose punctuation that no finder admits at the tail gets stripped here.
+FINDER_STRIP = ".,;:'\"`)`}]"
 
 # Opaque GPU-provider keys cannot be identified from the value, only from the
 # variable name. These names are common in .env files and Helm/compose configs.
@@ -262,7 +266,7 @@ def classify(secret: str) -> str | None:
 
 def detect(secret: str) -> str | None:
     """Type of a whole string, tolerant of trailing punctuation."""
-    return classify(secret.rstrip(STRIP))
+    return classify(secret.rstrip(FINDER_STRIP))
 
 
 def provider_for(secret_type: str) -> str:
@@ -409,7 +413,7 @@ class Extractor:
             if self.types and stype not in self.types:
                 continue
             for m in rx.finditer(text):
-                secret = m.group(0).rstrip(STRIP)
+                secret = m.group(0).rstrip(FINDER_STRIP)
                 if not lo <= len(secret) <= hi or secret in self.seen:
                     continue
                 if is_placeholder(secret, stype):
