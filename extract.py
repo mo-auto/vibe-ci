@@ -101,8 +101,16 @@ PROVIDERS = {
     "deepl": "deepl",
     "brevo": "brevo",
     "pushover": "pushover",
+    "pushover_token": "pushover",
     "twilio": "twilio",
+    "twilio_auth_token": "twilio",
     "livekit": "livekit",
+    "livekit_api_secret": "livekit",
+    "sarvam": "sarvam",
+    "cartesia": "cartesia",
+    "cloudinary_secret": "cloudinary",
+    "supabase_service_role": "supabase",
+    "openai_compatible": "openai_compatible",
     "unknown": "generic",
 }
 
@@ -156,6 +164,18 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("openai", re.compile(r"sk-(?:proj|svcacct)-[A-Za-z0-9_\-]{20,180}"), 40, 220),
     ("openai", re.compile(r"y?sk-proj-[A-Za-z0-9_\-]{20,180}"), 41, 220),
     ("openai", re.compile(r"sk-[A-Za-z0-9]{20,180}"), 20, 220),
+    # Additional provider patterns with distinctive prefixes
+    ("huggingface", re.compile(r"hf_[A-Za-z0-9]{30,80}"), 33, 83),
+    ("coingecko", re.compile(r"CG-[A-Za-z0-9]{30,60}"), 33, 63),
+    ("mapbox", re.compile(r"(?:pk|sk)\.[A-Za-z0-9]{60,120}"), 63, 123),
+    # Generic bearer-token providers (no distinctive prefix) are detected via
+    # ENV_TYPES in generic assignment: cohere, mistral, newsapi, openweathermap,
+    # tmdb, pinecone, serper, serpapi, finnhub, together, deepgram, assemblyai,
+    # langfuse, pexels, fmp, twelvedata, fred, gnews, cerebras, roboflow,
+    # deepl, nebius, brevo, pushover_token, scrapingbee, scraperapi, brightdata,
+    # zyte, oxylabs, firecrawl, browserbase, diffbot, scrapingant, zenrows,
+    # crawlbase, scrapfly, scrapingdog, dataforseo, twilio_auth_token,
+    # livekit_api_secret, sarvam, cartesia, cloudinary_secret, openai_compatible
 ]
 
 # Generic assignment: NAME=value where NAME looks like a credential variable.
