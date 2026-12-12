@@ -111,6 +111,27 @@ PROVIDERS = {
     "cloudinary_secret": "cloudinary",
     "supabase_service_role": "supabase",
     "openai_compatible": "openai_compatible",
+    "agentrouter": "agentrouter", "dashscope": "dashscope", "bedrock": "bedrock",
+    "amd_rc": "amd", "anoman": "anoman", "apinex": "apinex", "axforge": "axforge",
+    "baidu_qianfan": "baidu", "bazaarlink": "bazaarlink", "beatapi": "beatapi",
+    "bf16": "bf16", "cerebras": "cerebras", "cheapllm": "cheapllm", "chutes": "chutes",
+    "cleanapis": "cleanapis", "cloudflare_token": "cloudflare", "coreai": "coreai",
+    "deepinfra": "deepinfra", "euri": "euri", "exosai": "exosai",
+    "experiential": "experiential", "fikra": "fikra", "fireworks": "fireworks",
+    "fortytwo": "fortytwo", "freeai": "freeai", "freeinference": "freeinference",
+    "freemodel": "freemodel", "gonka": "gonka", "inferbase": "inferbase",
+    "inferencenet": "inferencenet", "kado": "kado", "kiosapi": "kiosapi",
+    "liquid": "liquid", "llmkiwi": "llmkiwi", "llmtr": "llmtr",
+    "meta_model": "meta", "minimax": "minimax", "mixlayer": "mixlayer",
+    "modelscope": "modelscope", "moonshot": "moonshot", "nabh": "nabh",
+    "nagaai": "nagaai", "nanogpt": "nanogpt", "nararouter": "nararouter",
+    "neosantara": "neosantara", "novai": "novai", "numes_mgmt": "numes",
+    "opencode": "opencode", "thesys": "thesys", "orcarouter": "orcarouter",
+    "packetai": "packetai", "plugsky": "plugsky", "runcrate": "runcrate",
+    "sideren": "sideren", "synthetic": "synthetic", "tencent_tokenplan": "tencent",
+    "tokenharbor": "tokenharbor", "tokenrouter": "tokenrouter", "upstage": "upstage",
+    "vercel_ai": "vercel", "xiaomi_tokenplan": "xiaomi", "yeta": "yeta",
+    "zai": "zai", "zenmux": "zenmux", "private_key": "private_key",
     "unknown": "generic",
 }
 
@@ -134,7 +155,8 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("xai", re.compile(r"xai-[A-Za-z0-9]{40,120}"), 44, 140),
     ("telegram_bot", re.compile(r"\d{8,12}:[A-Za-z0-9_-]{20,60}"), 30, 80),
     ("astra_token", re.compile(r"AstraCS:[A-Za-z0-9+:/=_-]{60,140}"), 70, 160),
-    ("clerk_secret", re.compile(r"csk[-_][A-Za-z0-9]{20,90}"), 24, 110),
+    ("cerebras", re.compile(r"(?<![A-Za-z0-9_-])csk[-_][A-Za-z0-9_\-]{48}(?![A-Za-z0-9_-])"), 52, 52),
+    ("clerk_secret", re.compile(r"(?<![A-Za-z0-9_-])csk[-_][A-Za-z0-9]{20,90}(?![A-Za-z0-9])"), 24, 110),
     ("vapi", re.compile(r"vapi_secret_[A-Za-z0-9_]{20,80}"), 32, 100),
     ("facebook_token", re.compile(r"EAA[A-Za-z0-9]{50,300}"), 53, 320),
     ("jwt", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), 40, 2000),
@@ -144,7 +166,7 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("google_api_key", re.compile(r"AQ\.[A-Za-z0-9_\-]{40,120}"), 43, 130),
     ("anthropic", re.compile(r"sk-ant-[A-Za-z0-9_\-]{20,200}"), 30, 220),
     # DeepSeek: sk- + 32 hex. Must sit above the generic sk- rule.
-    ("deepseek", re.compile(r"sk-[a-f0-9]{32}"), 35, 35),
+    ("deepseek", re.compile(r"(?<![A-Za-z0-9_-])sk-[a-f0-9]{32}(?![A-Za-z0-9_-])"), 35, 35),
     ("tavily", re.compile(r"tvly-(?:dev-)?[A-Za-z0-9]{20,64}"), 25, 80),
     ("nvidia", re.compile(r"nvapi-[A-Za-z0-9_\-]{40,80}"), 46, 90),
     ("runpod", re.compile(r"rpa_[A-Za-z0-9_\-]{16,120}"), 20, 140),
@@ -156,14 +178,82 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("shopify", re.compile(r"shp(?:at|ca|ss)_[A-Za-z0-9]{32,40}"), 38, 50),
     ("discord_bot", re.compile(r"[MN][A-Za-z\d]{23,25}\.[\w-]{6}\.[\w-]{27,40}"), 59, 80),
     # Provider-prefixed shapes proven live in the 2026-11-29 unknown pass.
-    ("elevenlabs", re.compile(r"sk_[0-9a-f]{48}"), 51, 51),
+    ("elevenlabs", re.compile(r"(?<![A-Za-z0-9_-])sk_[0-9a-f]{48}(?![A-Za-z0-9_-])"), 51, 51),
     ("together", re.compile(r"tgp_v1_[A-Za-z0-9_\-]{30,80}"), 38, 90),
-    ("langfuse", re.compile(r"sk-lf-[0-9a-f-]{36}"), 42, 42),
-    ("google_oauth_secret", re.compile(r"GOCSPX-[A-Za-z0-9_\-]{28}"), 35, 35),
+    ("langfuse", re.compile(r"(?<![A-Za-z0-9_-])sk-lf-[0-9a-f-]{36}(?![A-Za-z0-9_-])"), 42, 42),
+    ("google_oauth_secret", re.compile(r"(?<![A-Za-z0-9_-])GOCSPX-[A-Za-z0-9_\-]{28}(?![A-Za-z0-9_-])"), 35, 35),
     ("clerk_publishable", re.compile(r"pcsk_[A-Za-z0-9_]{60,120}"), 70, 130),
-    ("openai", re.compile(r"sk-(?:proj|svcacct)-[A-Za-z0-9_\-]{20,180}"), 40, 220),
+    # 2026-12-11 provider pass: distinctive prefixes researched per-provider
+    # (docs + live 401-on-bogus validator checks). Bare sk-/hex formats with
+    # no distinctive prefix stay with the generic sk- finder below and are
+    # only separable by env-name context, not by shape.
+    ("private_key", re.compile(r"-----BEGIN ((?:RSA |EC |OPENSSH |PGP |DSA |ENCRYPTED )?PRIVATE KEY)-----[\s\S]{0,12000}?-----END \1-----", re.S), 80, 12000),
+    ("agentrouter", re.compile(r"(?<![A-Za-z0-9_-])sk-ar-[A-Za-z0-9_\-]{16,80}(?![A-Za-z0-9_-])"), 22, 86),
+    ("dashscope", re.compile(r"(?<![A-Za-z0-9_-])(?:sk-ws-|sk-sp-)[A-Za-z0-9_\-]{20,200}(?![A-Za-z0-9_-])"), 26, 206),
+    ("bedrock", re.compile(r"(?<![A-Za-z0-9+/_-])ABSKQmVkcm9ja0FQSUtleS[A-Za-z0-9+/]+={0,2}(?![A-Za-z0-9+/=])"), 60, 180),
+    ("amd_rc", re.compile(r"(?<![A-Za-z0-9_-])rc-[0-9a-f]{48}(?![A-Za-z0-9_-])"), 51, 51),
+    ("anoman", re.compile(r"(?<![A-Za-z0-9_-])anm-sk-[A-Za-z0-9+/=_\\-]{40,120}(?![A-Za-z0-9_-])"), 47, 127),
+    ("apinex", re.compile(r"(?<![A-Za-z0-9_-])sk-apx-?[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("axforge", re.compile(r"(?<![A-Za-z0-9_-])orx_live_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 25, 129),
+    ("baidu_qianfan", re.compile(r"(?<![A-Za-z0-9_-])bce-v3/ALTAK-[A-Za-z0-9]{21}/[A-Za-z0-9]{40}(?![A-Za-z0-9_-])"), 75, 75),
+    ("bazaarlink", re.compile(r"(?<![A-Za-z0-9_-])sk-bl-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("beatapi", re.compile(r"(?<![A-Za-z0-9_-])nap_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("bf16", re.compile(r"(?<![A-Za-z0-9_-])sk-bf16-v1-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 27, 131),
+    ("cheapllm", re.compile(r"(?<![A-Za-z0-9_-])sk-cheap-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 25, 129),
+    ("chutes", re.compile(r"(?<![A-Za-z0-9_-])cpk_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("cleanapis", re.compile(r"(?<![A-Za-z0-9_-])cc_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 19, 123),
+    ("cloudflare_token", re.compile(r"(?<![A-Za-z0-9_-])cf(?:at|ut|k)_[A-Za-z0-9_\\-]{40,80}(?![A-Za-z0-9_-])"), 44, 85),
+    ("coreai", re.compile(r"(?<![A-Za-z0-9_-])cai_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("deepinfra", re.compile(r"(?<![A-Za-z0-9_-])sk-di-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("euri", re.compile(r"(?<![A-Za-z0-9_-])euri-sk_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 24, 128),
+    ("exosai", re.compile(r"(?<![A-Za-z0-9_-])sk-mi-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("experiential", re.compile(r"(?<![A-Za-z0-9_-])xpl_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("fikra", re.compile(r"(?<![A-Za-z0-9_-])fk_live_[A-Za-z0-9]{48,80}(?![A-Za-z0-9_-])"), 56, 88),
+    ("fireworks", re.compile(r"(?<![A-Za-z0-9_-])fw_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 19, 123),
+    ("fortytwo", re.compile(r"(?<![A-Za-z0-9_-])sk-ft-v1-[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 25, 169),
+    ("freeai", re.compile(r"(?<![A-Za-z0-9_-])sk-free-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 24, 128),
+    ("freeinference", re.compile(r"(?<![A-Za-z0-9_-])hyi-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("freemodel", re.compile(r"(?<![A-Za-z0-9_-])fm_[0-9a-f]{48}(?![A-Za-z0-9_-])"), 51, 51),
+    ("gonka", re.compile(r"(?<![A-Za-z0-9_-])gnk-prx-[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 24, 168),
+    ("inferbase", re.compile(r"(?<![A-Za-z0-9_-])inf_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("inferencenet", re.compile(r"(?<![A-Za-z0-9_-])inf_sk_[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 23, 167),
+    ("kado", re.compile(r"(?<![A-Za-z0-9_-])kado_live_(?:byok_)?[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 26, 180),
+    ("kiosapi", re.compile(r"(?<![A-Za-z0-9_-])kios_live_[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 27, 171),
+    ("liquid", re.compile(r"(?<![A-Za-z0-9_-])liquid_[A-Za-z0-9_\\-]{24,80}(?![A-Za-z0-9_-])"), 31, 87),
+    ("llmkiwi", re.compile(r"(?<![A-Za-z0-9_-])sk_kiwi_[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 25, 169),
+    ("llmtr", re.compile(r"(?<![A-Za-z0-9_-])llmtr-[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 22, 166),
+    ("meta_model", re.compile(r"(?<![A-Za-z0-9_-])LLM_[0-9]+_[A-Za-z0-9_\\-]{16,160}(?![A-Za-z0-9_-])"), 22, 220),
+    ("minimax", re.compile(r"(?<![A-Za-z0-9_-])sk-(?:cp|api)-[A-Za-z0-9_\\-]{20,200}(?![A-Za-z0-9_-])"), 26, 208),
+    ("mixlayer", re.compile(r"(?<![A-Za-z0-9_-])sk_mxl_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("moonshot", re.compile(r"(?<![A-Za-z0-9_-])sk-ms-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("modelscope", re.compile(r"(?<![A-Za-z0-9_-])ms-[A-Za-z0-9][A-Za-z0-9_\\-]{11,119}(?![A-Za-z0-9_-])"), 15, 123),
+    ("nabh", re.compile(r"(?<![A-Za-z0-9_-])nbh_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("nagaai", re.compile(r"(?<![A-Za-z0-9_-])ng-[A-Za-z0-9_\\-]{32}(?![A-Za-z0-9_-])"), 35, 35),
+    ("nanogpt", re.compile(r"(?<![A-Za-z0-9_-])sk-nano-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![A-Za-z0-9_-])"), 44, 44),
+    ("nararouter", re.compile(r"(?<![A-Za-z0-9_-])sk-nry-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("neosantara", re.compile(r"(?<![A-Za-z0-9_-])nsk_(?:mcp_)?[0-9a-f]{32}(?![A-Za-z0-9_-])"), 36, 44),
+    ("novai", re.compile(r"(?<![A-Za-z0-9_-])nvai-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 21, 125),
+    ("numes_mgmt", re.compile(r"(?<![A-Za-z0-9_-])mk-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 19, 123),
+    ("opencode", re.compile(r"(?<![A-Za-z0-9_-])oc_sk_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 22, 126),
+    ("thesys", re.compile(r"(?<![A-Za-z0-9_-])sk-th-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("orcarouter", re.compile(r"(?<![A-Za-z0-9_-])sk-orca-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 24, 128),
+    ("packetai", re.compile(r"(?<![A-Za-z0-9_-])hai_tf-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("plugsky", re.compile(r"(?<![A-Za-z0-9_-])sk-live-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 24, 128),
+    ("runcrate", re.compile(r"(?<![A-Za-z0-9_-])rc_live_[A-Za-z0-9_\\-]{32,80}(?![A-Za-z0-9_-])"), 40, 88),
+    ("sideren", re.compile(r"(?<![A-Za-z0-9_-])sdn_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("synthetic", re.compile(r"(?<![A-Za-z0-9_-])syn_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("tencent_tokenplan", re.compile(r"(?<![A-Za-z0-9_-])sk-tp-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 23, 127),
+    ("tokenharbor", re.compile(r"(?<![A-Za-z0-9_-])thk_live_[A-Za-z0-9_\\-]{64}(?![A-Za-z0-9_-])"), 73, 73),
+    ("tokenrouter", re.compile(r"(?<![A-Za-z0-9_-])tr_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 19, 123),
+    ("upstage", re.compile(r"(?<![A-Za-z0-9_-])up_[A-Za-z0-9]{16,80}(?![A-Za-z0-9_-])"), 19, 83),
+    ("vercel_ai", re.compile(r"(?<![A-Za-z0-9_-])vck_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("xiaomi_tokenplan", re.compile(r"(?<![A-Za-z0-9_-])(?:tp|ttp)-[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 19, 124),
+    ("yeta", re.compile(r"(?<![A-Za-z0-9_-])ymk_[A-Za-z0-9_\\-]{16,120}(?![A-Za-z0-9_-])"), 20, 124),
+    ("zai", re.compile(r"(?<![0-9a-fA-F])[0-9a-f]{32}\.[A-Za-z0-9]{16}(?![A-Za-z0-9])"), 49, 49),
+    ("zenmux", re.compile(r"(?<![A-Za-z0-9_-])sk-(?:ss|ai)-v1-[A-Za-z0-9_\\-]{20,120}(?![A-Za-z0-9_-])"), 28, 130),
+    ("openai", re.compile(r"(?<![A-Za-z0-9_-])sk-(?:proj|svcacct)-[A-Za-z0-9_\-]{20,180}(?![A-Za-z0-9_-])"), 40, 220),
     ("openai", re.compile(r"y?sk-proj-[A-Za-z0-9_\-]{20,180}"), 41, 220),
-    ("openai", re.compile(r"sk-[A-Za-z0-9]{20,180}"), 20, 220),
+    ("openai", re.compile(r"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9]{20,180}"), 20, 220),
     # Additional provider patterns with distinctive prefixes
     ("huggingface", re.compile(r"hf_[A-Za-z0-9]{30,80}"), 33, 83),
     ("coingecko", re.compile(r"CG-[A-Za-z0-9]{30,60}"), 33, 63),
@@ -407,6 +497,11 @@ def classify_candidate(secret: str, stype: str = "unknown") -> dict:
     if stype in ("postgres_uri", "mongo_uri"):
         out["internal"], out["host"] = internal_uri_host(secret)
         return out
+    # Publishable keys are not secrets: clerk_publishable (pcsk_) must never
+    # enter the unverified pile as if it were a credential awaiting a check.
+    if stype == "clerk_publishable":
+        out["junk"] = "publishable key, not a secret"
+        return out
     if out["secret_type"] in ("unknown", "generic") or not named:
         out["junk"] = junk_reason(secret)
     return out
@@ -429,6 +524,15 @@ class Extractor:
         for m in GENERIC_RX.finditer(text):
             env_vals[m.group("name").upper()] = m.group("val").rstrip(STRIP)
         aws_meta = pair_aws_group(text) if "AKIA" in text or "ASIA" in text else []
+        # Span dedupe: one token must yield ONE row. Without this, different
+        # finders claim overlapping substrings of the same token (fragment
+        # rows, wrong-type rows — 2026-12-11 audit). Finder order is the
+        # priority order; first claim wins the span.
+        spans: list[tuple[int, int]] = []
+
+        def _overlaps(s0: int, s1: int) -> bool:
+            return any(s0 < e2 and s2 < s1 for s2, e2 in spans)
+
         for stype, rx, lo, hi in FINDERS:
             if self.types and stype not in self.types:
                 continue
@@ -438,6 +542,11 @@ class Extractor:
                     continue
                 if is_placeholder(secret, stype):
                     continue
+                s0 = m.start()
+                s1 = s0 + len(secret)
+                if _overlaps(s0, s1):
+                    continue
+                spans.append((s0, s1))
                 self.seen.add(secret)
                 row = {"key": secret, "secret_type": stype,
                        "provider": provider_for(stype),
@@ -469,6 +578,11 @@ class Extractor:
                     stype = ENV_TYPES.get(m.group("name").upper(), stype)
                 if is_placeholder(secret, stype):
                     continue
+                vs = m.start("val")
+                ve = vs + len(secret)
+                if _overlaps(vs, ve):
+                    continue
+                spans.append((vs, ve))
                 self.seen.add(secret)
                 row = {"key": secret, "secret_type": stype,
                        "provider": provider_for(stype),
