@@ -19,6 +19,7 @@ PROVIDERS = {
     "github_pat": "github",
     "slack_token": "slack",
     "stripe_key": "stripe",
+    "stripe_webhook_secret": "stripe",
     "sendgrid_key": "sendgrid",
     "npm_token": "npm",
     "discord_webhook": "discord",
@@ -142,6 +143,10 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("github_pat", re.compile(r"github_pat_[A-Za-z0-9_]{50,255}"), 60, 300),
     ("slack_token", re.compile(r"xox[abprs]-[A-Za-z0-9-]{10,120}"), 14, 200),
     ("stripe_key", re.compile(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{24,120}"), 32, 200),
+    # Stripe endpoint signing secret. Not usable as an API key (no auth read),
+    # but it is a real distinct secret worth tracking separately from
+    # stripe_key; 14 of them were sitting in `unknown`.
+    ("stripe_webhook_secret", re.compile(r"(?<![A-Za-z0-9_-])whsec_[A-Za-z0-9]{24,120}(?![A-Za-z0-9_-])"), 30, 125),
     ("sendgrid_key", re.compile(r"SG\.[A-Za-z0-9_\-]{16,64}\.[A-Za-z0-9_\-]{16,64}"), 40, 200),
     ("npm_token", re.compile(r"npm_[A-Za-z0-9]{36}"), 40, 40),
     ("discord_webhook", re.compile(
@@ -266,7 +271,7 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     # zyte, oxylabs, firecrawl, browserbase, diffbot, scrapingant, zenrows,
     # crawlbase, scrapfly, scrapingdog, dataforseo, twilio_auth_token,
     # livekit_api_secret, sarvam, cartesia, cloudinary_secret, openai_compatible
-]
+    ]
 
 # Generic assignment: NAME=value where NAME looks like a credential variable.
 GENERIC_RX = re.compile(
@@ -293,6 +298,18 @@ JUNK_PREFIX = (
     "tavily-api-k", "123456:ABC-D", "op://", "dev-secret", "dev-client",
     "dev-token", "dev-only", "my-secret", "my-secret-key", "choose-", "friend",
     "my-", "test-", "demo-", "sample-", "hf-", "tts_", "supersec", "not-",
+    # 2026-12-14 unknown-backlog audit. Only markers that cannot be the head
+    # of a real credential are here — no bare "some-"/"any-"/"change-", which
+    # would eat legitimate values.
+    "local-", "fixture-", "synthetic-", "fake-", "existing_", "ci-",
+    "mock-secret", "mock_key", "mock-key", "mockapi", "dummy-secret",
+    "placeholder-", "example-secret", "example-key", "testing-", "deploy-",
+    "dev-jwt", "dev-access", "insecure-", "gen-lang-client", "aidar-",
+    "nextauth-secret", "bitforward-", "commandskill_", "validatedenv.",
+    "ssl-com", "sanity-project-", "supabase-anon-key-", "***", "...",
+    "<", "{{", "um-segredo", "uma-senha", "una-contrasena",
+    "blah-blah", "base64-encoded", "keycloak-", "wallet-app-",
+    "mock-secret-key", "some-secret", "any-secret", "qwerty", "abcd1234",
 )
 
 INTERNAL_HOSTS = ("host", "localhost", "127.0.0.1", "::1", "db", "postgres",
@@ -366,6 +383,67 @@ GPU_PAIRS = {
 }
 ENV_TYPES = {**GPU_ENV_TYPES, **SCRAPE_ENV_TYPES}
 
+# 2026-12-14 unknown-backlog audit: ENV_TYPES covered GPU + scraping
+# providers only, so the largest context-named cluster in reality — AI
+# gateways, infra, DB and auth services, which HAVE validators — fell
+# through to `unknown` and never got a check. Each entry below names a type
+# that already exists in validate.VALIDATORS or is terminal (documented as
+# needing a pair/host), so nothing here invents an uncheckable verdict.
+# NOTE: every value here must be a type that already has a validator in
+# validate.VALIDATORS or is documented terminal. Names invented freely
+# (nextauth/session_secret/supabase_anon_key/twilio_account_sid/
+# paypal_client_secret) would land in `unknown` again and gain nothing, so
+# they deliberately reuse an existing type whose "unverified" note names the
+# missing pair/host honestly.
+MISC_ENV_TYPES = {
+    # auth / session: no standalone read exists for a bare secret
+    "NEXTAUTH_SECRET": "jwt", "AUTH_SECRET": "jwt",
+    "SESSION_SECRET": "jwt", "JWT_SECRET": "jwt",
+    "JWT_ACCESS_SECRET": "jwt", "JWT_REFRESH_SECRET": "jwt",
+    # db / infra
+    "SENDGRID_API_KEY": "sendgrid_key", "SENDGRID_KEY": "sendgrid_key",
+    "PINECONE_API_KEY": "pinecone", "PINECONE_KEY": "pinecone",
+    "PINECONE_ENVIRONMENT": "pinecone",
+    "TWILIO_AUTH_TOKEN": "twilio_auth_token", "TWILIO_API_KEY": "twilio_auth_token",
+    "TWILIO_ACCOUNT_SID": "twilio_auth_token", "TWILIO_SID": "twilio_auth_token",
+    "SUPABASE_SERVICE_ROLE_KEY": "supabase_service_role",
+    "SUPABASE_SERVICE_KEY": "supabase_service_role",
+    "SUPABASE_ANON_KEY": "supabase_service_role",
+    "CLOUDFLARE_API_TOKEN": "cloudflare_token", "CLOUDFLARE_API_KEY": "cloudflare_token",
+    "CLOUDFLARE_GLOBAL_API_KEY": "cloudflare_token",
+    "CF_API_TOKEN": "cloudflare_token",
+    "OPENWEATHERMAP_API_KEY": "openweathermap", "OPENWEATHER_API_KEY": "openweathermap",
+    "OWM_API_KEY": "openweathermap",
+    "ELEVENLABS_API_KEY": "elevenlabs", "ELEVEN_LABS_API_KEY": "elevenlabs",
+    "XI_API_KEY": "elevenlabs",
+    "LANGFUSE_SECRET_KEY": "langfuse", "LANGFUSE_PUBLIC_KEY": "langfuse",
+    "LANGFUSE_API_KEY": "langfuse",
+    "DATAFORSEO_PASSWORD": "dataforseo", "DATAFORSEO_API_KEY": "dataforseo",
+    "NEWSAPI_API_KEY": "newsapi", "NEWS_API_KEY": "newsapi",
+    "TMDB_API_KEY": "tmdb", "MOVIEDB_API_KEY": "tmdb",
+    "PEXELS_API_KEY": "pexels", "FMP_API_KEY": "fmp",
+    "TWELVEDATA_API_KEY": "twelvedata", "FRED_API_KEY": "fred",
+    "COINGECKO_API_KEY": "coingecko", "CG_API_KEY": "coingecko",
+    "GNEWS_API_KEY": "gnews", "ROBOFLOW_API_KEY": "roboflow",
+    "MAPBOX_ACCESS_TOKEN": "mapbox", "MAPBOX_API_KEY": "mapbox",
+    "DEEPL_API_KEY": "deepl", "DEEPL_AUTH_KEY": "deepl",
+    "BREVO_API_KEY": "brevo", "SENDINBLUE_API_KEY": "brevo",
+    "NEBius_API_KEY".upper(): "nebius", "NEBIUS_IAM_TOKEN": "nebius",
+    "ASSEMBLYAI_API_KEY": "assemblyai", "DEEPGRAM_API_KEY": "deepgram",
+    "CEREBRAS_API_KEY": "cerebras", "VERCEL_AI_API_KEY": "vercel_ai",
+    "UPSTAGE_API_KEY": "upstage", "OPENAI_COMPATIBLE_API_KEY": "openai_compatible",
+    # billing-capable
+    "LEMONSQUEEZY_API_KEY": "lemonsqueezy", "STRIPE_WEBHOOK_SECRET": "stripe_webhook_secret",
+    "STRIPE_SECRET_KEY": "stripe_key", "STRIPE_API_KEY": "stripe_key",
+    "PAYPAL_CLIENT_SECRET": "google_oauth_secret",  # needs client id pair
+    "SHOPIFY_ACCESS_TOKEN": "shopify", "SHOPIFY_API_KEY": "shopify",
+    # push / notify
+    "PUSHOVER_TOKEN": "pushover_token", "PUSHOVER_API_TOKEN": "pushover_token",
+    "NPM_TOKEN": "npm_token",
+}
+
+ENV_TYPES = {**ENV_TYPES, **MISC_ENV_TYPES}
+
 
 def classify(secret: str) -> str | None:
     for stype, rx, lo, hi in FINDERS:
@@ -386,6 +464,12 @@ def provider_for(secret_type: str) -> str:
 def is_placeholder(secret: str, stype: str = "") -> bool:
     low = secret.lower()
     if any(m in low for m in HARD_PLACEHOLDERS):
+        return True
+    # A masked value in a finder-shaped string: "sk_liv..._NOT", "sk_liv...i789",
+    # "whsec_replace-me". These survive the regex because the regex anchors on
+    # the prefix, but the "..." means the tail is documentation, not a key.
+    # Checked before the length rules so it is not mistaken for a short key.
+    if "..." in secret:
         return True
     # "example" is only a marker as a whole segment — but real DSNs routinely
     # point at db.example.com, so URIs are exempt.
@@ -411,6 +495,22 @@ def is_placeholder(secret: str, stype: str = "") -> bool:
         if low.startswith("aiza") and len(secret) != 39:
             return True
         if re.fullmatch(r"[A-Za-z_]+", secret) and len(secret) < 40:
+            return True
+    # Placeholder tails on a LONG key. A real Stripe/Groq/etc key is
+    # high-entropy base62; one ending in a literal word is documentation.
+    # Requires >=16 chars so the short-body rule above still drops real junk.
+    #
+    # Deliberately OUTSIDE the stype=='unknown' block: masked docs strings
+    # match a finder's prefix and arrive with stype='stripe_key' (or whatever
+    # the prefix implies), so the unknown-gate above never saw them and they
+    # entered the store as unverified credentials (2026-12-14 audit:
+    # "sk_liv..._NOT", "sk_liv...i789", "whsec_replace-me").
+    if len(secret) >= 16:
+        # word-like tail right after the prefix, e.g. "...-me", "..._NOT"
+        if re.fullmatch(r".*[-_](me|not|you|your|here|xxx|test|fake|example|"
+                        r"sample|placeholder|changeme|replace|todo|none|null|"
+                        r"secret|key|token|abc|1234|qwerty|asdf|foobar|bar|foo)",
+                        low):
             return True
     return False
 
