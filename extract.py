@@ -133,6 +133,35 @@ PROVIDERS = {
     "tokenharbor": "tokenharbor", "tokenrouter": "tokenrouter", "upstage": "upstage",
     "vercel_ai": "vercel", "xiaomi_tokenplan": "xiaomi", "yeta": "yeta",
     "zai": "zai", "zenmux": "zenmux", "private_key": "private_key",
+    # 2026-12-14 unknown-pile conformance: distinctive-prefix vendors added
+    # (docs + bogus-bearer canaries; see validate.py validators). Env-only
+    # types are listed too so provider_for() never falls back to "generic"
+    # for a typed row.
+    "sentry_token": "sentry", "mailgun_key": "mailgun",
+    "mailgun_pubkey": "mailgun", "okta_token": "okta", "sonar": "sonarcloud",
+    "perplexity": "perplexity", "llamacloud": "llamacloud",
+    "hubspot_token": "hubspot", "brevo_smtp": "brevo",
+    "bitbucket_app_password": "bitbucket", "bitbucket_api_token": "bitbucket",
+    "square_token": "square", "square_oauth_secret": "square",
+    "gitlab_pat": "gitlab", "gitlab_cicd_token": "gitlab",
+    "docker_pat": "docker", "ai71_key": "ai71", "neon_password": "neon",
+    "google_client_id": "google",
+    "nasa_key": "nasa", "alphavantage_key": "alphavantage",
+    "tushare_token": "tushare", "revenuecat_secret": "revenuecat",
+    "betterstack_token": "betterstack", "langsmith_key": "langchain",
+    "snyk_token": "snyk", "unsplash_access_key": "unsplash",
+    "pollinations_key": "pollinations", "novita_key": "novita",
+    "postmark_key": "postmark", "binance_key": "binance",
+    "binance_secret": "binance", "twitch_client_secret": "twitch",
+    "jenkins_token": "jenkins", "influxdb_token": "influxdb",
+    "qdrant_key": "qdrant", "weaviate_key": "weaviate",
+    "upstash_rest_token": "upstash", "zilliz_token": "zilliz",
+    "milvus_key": "milvus", "pipedream_client_secret": "pipedream",
+    "pipedream_webhook_secret": "pipedream", "payhere_secret": "payhere",
+    "overleaf_secret": "overleaf", "dagshub_token": "dagshub",
+    "proxycheck_key": "proxycheck", "coindcx_key": "coindcx",
+    "coindcx_secret": "coindcx", "r2_secret": "cloudflare",
+    "r2_key_id": "cloudflare",
     "unknown": "generic",
 }
 
@@ -187,6 +216,37 @@ FINDERS: list[tuple[str, re.Pattern, int, int]] = [
     ("together", re.compile(r"tgp_v1_[A-Za-z0-9_\-]{30,80}"), 38, 90),
     ("langfuse", re.compile(r"(?<![A-Za-z0-9_-])sk-lf-[0-9a-f-]{36}(?![A-Za-z0-9_-])"), 42, 42),
     ("google_oauth_secret", re.compile(r"(?<![A-Za-z0-9_-])GOCSPX-[A-Za-z0-9_\-]{28}(?![A-Za-z0-9_-])"), 35, 35),
+    # 2026-12-14 unknown-pile conformance: distinctive prefixes researched
+    # per-vendor (docs + bogus-bearer canaries in validate.py). Charsets are
+    # the REAL ones verified against pile rows: Cartesia bodies are mixed
+    # b64-ish under sk_car_ (not hex), HubSpot/Brevo bodies contain dashes.
+    # Bare hex/alnum/uuid shapes deliberately get NO finder here (5+ owners
+    # each); those vendors are env-name typed via ENV_TYPES instead.
+    ("sentry_token", re.compile(r"(?<![A-Za-z0-9_-])sntry(?:s|m|c)_[A-Za-z0-9+/=]{10,}_[A-Za-z0-9+/]{43}(?![A-Za-z0-9+/=])"), 45, 400),
+    ("sentry_token", re.compile(r"(?<![A-Za-z0-9_-])sntryu_[0-9a-f]{64}(?![0-9a-f])"), 71, 71),
+    ("mailgun_key", re.compile(r"(?<![A-Za-z0-9_-])key-[0-9a-z]{32}(?![0-9a-z])"), 36, 36),
+    ("mailgun_pubkey", re.compile(r"(?<![A-Za-z0-9_-])pubkey-[0-9a-z]{32}(?![0-9a-z])"), 39, 39),
+    ("okta_token", re.compile(r"(?<![A-Za-z0-9_-])00[A-Za-z0-9_-]{40}(?![A-Za-z0-9_-])"), 42, 42),
+    ("sonar", re.compile(r"(?<![A-Za-z0-9_-])sqa_[0-9a-f]{40}(?![0-9a-f])"), 44, 44),
+    ("perplexity", re.compile(r"(?<![A-Za-z0-9_-])pplx-[A-Za-z0-9]{48}(?![A-Za-z0-9])"), 53, 53),
+    ("llamacloud", re.compile(r"(?<![A-Za-z0-9_-])llx-[A-Za-z0-9]{48}(?![A-Za-z0-9])"), 52, 52),
+    ("cartesia", re.compile(r"(?<![A-Za-z0-9_-])sk_[A-Za-z0-9_\-]{26}(?![A-Za-z0-9_\-])"), 29, 29),
+    ("hubspot_token", re.compile(r"(?<![A-Za-z0-9_-])pat-na[12]-[A-Za-z0-9_\-]{36}(?![A-Za-z0-9_\-])"), 44, 44),
+    ("brevo_smtp", re.compile(r"(?<![A-Za-z0-9_-])xsmtpsib-[A-Za-z0-9_\-]{81}(?![A-Za-z0-9_\-])"), 90, 90),
+    ("supabase_service_role", re.compile(r"(?<![A-Za-z0-9_-])sb_secret_[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"), 29, 200),
+    ("bitbucket_app_password", re.compile(r"(?<![A-Za-z0-9_-])ATBB[A-Za-z0-9]{32}(?![A-Za-z0-9])"), 36, 36),
+    ("bitbucket_api_token", re.compile(r"(?<![A-Za-z0-9_-])ATATT3xFfGF0[A-Za-z0-9_=-]{20,}(?![A-Za-z0-9_=-])"), 40, 400),
+    ("slack_token", re.compile(r"(?<![A-Za-z0-9_-])xapp-[0-9A-Za-z-]{10,120}(?![A-Za-z0-9-])"), 15, 125),
+    ("shopify", re.compile(r"(?<![A-Za-z0-9_-])shppa_[0-9a-f]{32}(?![0-9a-f])"), 38, 38),
+    ("square_token", re.compile(r"(?<![A-Za-z0-9_-])sq0atp-[0-9A-Za-z_-]{22}(?![0-9A-Za-z_-])"), 29, 29),
+    ("square_oauth_secret", re.compile(r"(?<![A-Za-z0-9_-])sq0csp-[0-9A-Za-z_-]{43}(?![0-9A-Za-z_-])"), 50, 50),
+    ("gitlab_pat", re.compile(r"(?<![A-Za-z0-9_-])glpat-[0-9A-Za-z_-]{20}(?![0-9A-Za-z_-])"), 26, 26),
+    ("gitlab_cicd_token", re.compile(r"(?<![A-Za-z0-9_-])glcbt-[0-9A-Za-z]{1,5}_[0-9A-Za-z_-]{20,}(?![0-9A-Za-z_-])"), 27, 120),
+    ("docker_pat", re.compile(r"(?<![A-Za-z0-9_-])dckr_(?:pat|oat)_[A-Za-z0-9_-]{20,64}(?![A-Za-z0-9_-])"), 29, 73),
+    ("ai71_key", re.compile(r"(?<![A-Za-z0-9_-])(?:api71|ai71)-[A-Za-z0-9]{40}(?![A-Za-z0-9])"), 45, 46),
+    ("neon_password", re.compile(r"(?<![A-Za-z0-9_-])npg_[A-Za-z0-9]{12}(?![A-Za-z0-9])"), 16, 16),
+    # OAuth client *id* (identifier, not a secret); terminal by design.
+    ("google_client_id", re.compile(r"(?<![0-9A-Za-z_\-])\d{12}-[a-z0-9]{32}\.apps\.googleusercontent\.com(?![0-9A-Za-z_\-])"), 72, 72),
     ("clerk_publishable", re.compile(r"pcsk_[A-Za-z0-9_]{60,120}"), 70, 130),
     # 2026-12-11 provider pass: distinctive prefixes researched per-provider
     # (docs + live 401-on-bogus validator checks). Bare sk-/hex formats with
