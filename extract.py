@@ -443,6 +443,32 @@ GPU_PAIRS = {
 }
 ENV_TYPES = {**GPU_ENV_TYPES, **SCRAPE_ENV_TYPES}
 
+# 2026-12-14 pair-chase PARTNER halves. A client_id / account_sid /
+# cloud_name / api_key / key_id is an identifier, not a credential, but it
+# is the only safe signal that a neighbouring secret belongs to that
+# provider, and the pair chasers (shopify_pairs.py / binance_pairs.py /
+# the validate_partner_pairs + validate_oauth_pairs readers) consume it as
+# meta. Each type below has a validator whose no-partner path returns
+# unverified and makes no request, so a bare identifier never earns a
+# verdict it cannot support: it only gets the row typed and chasable.
+PAIR_ENV_TYPES = {
+    # partner halves for oauth client_credentials secrets
+    "TWITCH_CLIENT_ID": "twitch_client_id",
+    "DISCORD_CLIENT_ID": "discord_client_id",
+    "PAYPAL_CLIENT_ID": "paypal_client_id",
+    "GITHUB_CLIENT_ID": "github_client_id",
+    # partner halves for basic-auth secrets
+    "TWILIO_ACCOUNT_SID": "twilio_account_sid", "TWILIO_SID": "twilio_account_sid",
+    "RAZORPAY_KEY_ID": "razorpay_key_id",
+    "CLOUDINARY_CLOUD_NAME": "cloudinary_cloud_name",
+    "CLOUDINARY_API_KEY": "cloudinary_api_key",
+    # twitter oauth1 consumer key half (the secret half is the type below)
+    "TWITTER_CONSUMER_KEY": "twitter_consumer_key",
+    "TWITTER_API_KEY": "twitter_consumer_key",
+    "TWITTER_APP_KEY": "twitter_consumer_key",
+}
+ENV_TYPES = {**ENV_TYPES, **PAIR_ENV_TYPES}
+
 # 2026-12-14 unknown-backlog audit: ENV_TYPES covered GPU + scraping
 # providers only, so the largest context-named cluster in reality — AI
 # gateways, infra, DB and auth services, which HAVE validators — fell
@@ -456,16 +482,19 @@ ENV_TYPES = {**GPU_ENV_TYPES, **SCRAPE_ENV_TYPES}
 # they deliberately reuse an existing type whose "unverified" note names the
 # missing pair/host honestly.
 MISC_ENV_TYPES = {
-    # auth / session: no standalone read exists for a bare secret
-    "NEXTAUTH_SECRET": "jwt", "AUTH_SECRET": "jwt",
-    "SESSION_SECRET": "jwt", "JWT_SECRET": "jwt",
-    "JWT_ACCESS_SECRET": "jwt", "JWT_REFRESH_SECRET": "jwt",
+    # auth / session: bare app secrets deliberately NOT mapped here.
+    # 2026-12-14: NEXTAUTH_SECRET/AUTH_SECRET/SESSION_SECRET/JWT_SECRET*
+    # pointed at "jwt", whose decode-once validator marks any non-JWT
+    # blob dead -- that would kill ~750 real app secrets that happen to
+    # be 32-64 char strings. They stay `unknown` (terminal) instead:
+    # unprovable alone, but not dead either.
     # db / infra
     "SENDGRID_API_KEY": "sendgrid_key", "SENDGRID_KEY": "sendgrid_key",
     "PINECONE_API_KEY": "pinecone", "PINECONE_KEY": "pinecone",
     "PINECONE_ENVIRONMENT": "pinecone",
     "TWILIO_AUTH_TOKEN": "twilio_auth_token", "TWILIO_API_KEY": "twilio_auth_token",
-    "TWILIO_ACCOUNT_SID": "twilio_auth_token", "TWILIO_SID": "twilio_auth_token",
+    # TWILIO_ACCOUNT_SID/TWILIO_SID removed 2026-12-14: a SID (AC...) is an
+    # identifier, not the secret; typing it twilio_auth_token proved nothing.
     "SUPABASE_SERVICE_ROLE_KEY": "supabase_service_role",
     "SUPABASE_SERVICE_KEY": "supabase_service_role",
     "SUPABASE_ANON_KEY": "supabase_service_role",
@@ -476,8 +505,9 @@ MISC_ENV_TYPES = {
     "OWM_API_KEY": "openweathermap",
     "ELEVENLABS_API_KEY": "elevenlabs", "ELEVEN_LABS_API_KEY": "elevenlabs",
     "XI_API_KEY": "elevenlabs",
-    "LANGFUSE_SECRET_KEY": "langfuse", "LANGFUSE_PUBLIC_KEY": "langfuse",
-    "LANGFUSE_API_KEY": "langfuse",
+    "LANGFUSE_SECRET_KEY": "langfuse", "LANGFUSE_API_KEY": "langfuse",
+    # LANGFUSE_PUBLIC_KEY removed 2026-12-14: pk-lf- is the publishable
+    # half; typing it langfuse let the secret validator 401-dead it.
     "DATAFORSEO_PASSWORD": "dataforseo", "DATAFORSEO_API_KEY": "dataforseo",
     "NEWSAPI_API_KEY": "newsapi", "NEWS_API_KEY": "newsapi",
     "TMDB_API_KEY": "tmdb", "MOVIEDB_API_KEY": "tmdb",
@@ -495,14 +525,61 @@ MISC_ENV_TYPES = {
     # billing-capable
     "LEMONSQUEEZY_API_KEY": "lemonsqueezy", "STRIPE_WEBHOOK_SECRET": "stripe_webhook_secret",
     "STRIPE_SECRET_KEY": "stripe_key", "STRIPE_API_KEY": "stripe_key",
-    "PAYPAL_CLIENT_SECRET": "google_oauth_secret",  # needs client id pair
+    # PAYPAL_CLIENT_SECRET removed 2026-12-14: it pointed at
+    # google_oauth_secret, so PayPal secrets queued for a Google check.
     "SHOPIFY_ACCESS_TOKEN": "shopify", "SHOPIFY_API_KEY": "shopify",
     # push / notify
     "PUSHOVER_TOKEN": "pushover_token", "PUSHOVER_API_TOKEN": "pushover_token",
     "NPM_TOKEN": "npm_token",
 }
 
-ENV_TYPES = {**ENV_TYPES, **MISC_ENV_TYPES}
+# 2026-12-14 unknown-pile conformance (new vendors): env-name-only types.
+# These value shapes (sk_..., 40-alnum, 64-hex, uuid, 56-hex) collide with
+# live providers (elevenlabs sk_-48hex, cohere 40-alnum, serpapi 64-hex,
+# pinecone uuid), so a bare finder would steal their rows -- the var NAME
+# is the only safe signal. Every type below has a validator in validate.py
+# (cheap-read ones) or a terminal stub + TERMINAL_TYPES entry (pair/host
+# bound ones), so this stays inside the pipeline invariant.
+NEW_VENDOR_ENV_TYPES = {
+    # --- cheap-read validators in validate.py ---
+    "NASA_API_KEY": "nasa_key",
+    "ALPHA_VANTAGE_API_KEY": "alphavantage_key",  # terminal: endpoint answers 200 to any key
+    "TUSHARE_TOKEN": "tushare_token",
+    "REVENUECAT_SECRET_KEY": "revenuecat_secret",
+    "BETTERSTACK_API_TOKEN": "betterstack_token",
+    "LANGSMITH_API_KEY": "langsmith_key",
+    "SNYK_TOKEN": "snyk_token", "NYC_SNYK_TOKEN": "snyk_token",
+    "VITE_UNSPLASH_ACCESS_KEY": "unsplash_access_key",
+    "UNSPLASH_ACCESS_KEY": "unsplash_access_key",
+    "POLLINATIONS_API_KEY": "pollinations_key",
+    "NOVITA_API_KEY": "novita_key",
+    "POSTMARK_SERVER_TOKEN": "postmark_key",
+    "POSTMARK_API_KEY": "postmark_key", "POSTMARK_TOKEN": "postmark_key",
+    "SONAR_TOKEN": "sonar",
+    "SONARCLOUD_TOKEN": "sonar",
+    # --- pair / host-bound terminal types ---
+    "BINANCE_API_KEY": "binance_key", "BINANCE_SECRET_KEY": "binance_secret",
+    "BINANCE_API_SECRET": "binance_secret",
+    "TWITCH_CLIENT_SECRET": "twitch_client_secret",
+    "JENKINS_API_TOKEN": "jenkins_token", "JENKINS_TOKEN": "jenkins_token",
+    "INFLUXDB_TOKEN": "influxdb_token",
+    "QDRANT_API_KEY": "qdrant_key",
+    "WEAVIATE_API_KEY": "weaviate_key",
+    "UPSTASH_REDIS_REST_TOKEN": "upstash_rest_token",
+    "ZILLIZ_API_TOKEN": "zilliz_token", "ZILLIZ_TOKEN": "zilliz_token",
+    "MILVUS_API_KEY": "milvus_key",
+    "PIPEDREAM_CLIENT_SECRET": "pipedream_client_secret",
+    "PIPEDREAM_WEBHOOK_SECRET": "pipedream_webhook_secret",
+    "PAYHERE_MERCHANT_SECRET": "payhere_secret",
+    "PAYHERE_APP_SECRET": "payhere_secret",
+    "OVERLEAF_INVITE_TOKEN_SECRET": "overleaf_secret",
+    "DAGSHUB_USER_TOKEN": "dagshub_token",
+    "PROXYCHECK_API_KEY": "proxycheck_key",
+    "COINDCX_API_KEY": "coindcx_key", "COINDCX_SECRET_KEY": "coindcx_secret",
+    "R2_SECRET_ACCESS_KEY": "r2_secret", "R2_ACCESS_KEY_ID": "r2_key_id",
+}
+
+ENV_TYPES = {**ENV_TYPES, **MISC_ENV_TYPES, **NEW_VENDOR_ENV_TYPES}
 
 
 def classify(secret: str) -> str | None:
